@@ -2,12 +2,15 @@ package com.kasiperumal.todo.api;
 
 import com.kasiperumal.todo.domain.Todo;
 import java.time.Instant;
+import java.time.LocalDate;
 
 public record TodoResponse(
         Long id,
         String title,
         String description,
         boolean completed,
+        LocalDate dueDate,
+        boolean overdue,
         Instant createdAt,
         Instant updatedAt) {
 
@@ -17,6 +20,8 @@ public record TodoResponse(
                 todo.getTitle(),
                 todo.getDescription(),
                 todo.isCompleted(),
+                todo.getDueDate(),
+                todo.isOverdue(),
                 todo.getCreatedAt(),
                 todo.getUpdatedAt());
     }

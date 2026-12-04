@@ -16,7 +16,7 @@ Feature: ToDo API
     And request { title: 'Write tests', description: 'with Karate' }
     When method post
     Then status 201
-    And match response == { id: '#number', title: 'Write tests', description: 'with Karate', completed: false, createdAt: '#string', updatedAt: '#string' }
+    And match response == { id: '#number', title: 'Write tests', description: 'with Karate', completed: false, dueDate: null, overdue: false, createdAt: '#string', updatedAt: '#string' }
     And match responseHeaders['Location'][0] contains '/api/todos/' + response.id
     * def created = response
 
