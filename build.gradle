@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.kasiperumal'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'io.karatelabs:karate-junit5:1.5.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// Only the executable jar belongs in build/libs.
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+
+    // -DbaseUrl=... points the Karate tests at an application that is already running.
+    def baseUrl = providers.systemProperty('baseUrl').getOrElse('')
+    inputs.property('baseUrl', baseUrl)
+    // Left unset when empty: Karate would take an empty JVM property over the runner's URL.
+    if (!baseUrl.isEmpty()) {
+        systemProperty 'baseUrl', baseUrl
+    }
+    // A running application can change without the sources changing.
+    outputs.upToDateWhen { baseUrl.isEmpty() }
+}

@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: todo-service
+  datasource:
+    # In memory by default: data is lost on restart.
+    url: ${TODO_DB_URL:jdbc:h2:mem:todos;DB_CLOSE_DELAY=-1}
+    username: ${TODO_DB_USERNAME:sa}
+    password: ${TODO_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: todo-service
+    description: ToDo CRUD microservice
