@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
 @Entity
@@ -26,6 +28,9 @@ public class Todo {
     @Column(nullable = false)
     private boolean completed;
 
+    @Column
+    private LocalDate dueDate;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -36,18 +41,20 @@ public class Todo {
         // Required by JPA.
     }
 
-    public Todo(String title, String description, boolean completed) {
+    public Todo(String title, String description, boolean completed, LocalDate dueDate) {
         this.title = title;
         this.description = description;
         this.completed = completed;
+        this.dueDate = dueDate;
         this.createdAt = now();
         this.updatedAt = this.createdAt;
     }
 
-    public void update(String title, String description, boolean completed) {
+    public void update(String title, String description, boolean completed, LocalDate dueDate) {
         this.title = title;
         this.description = description;
         this.completed = completed;
+        this.dueDate = dueDate;
         this.updatedAt = now();
     }
 
@@ -70,6 +77,15 @@ public class Todo {
 
     public boolean isCompleted() {
         return completed;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public boolean isOverdue() {
+        if (completed || dueDate == null) return false;
+        return dueDate.isBefore(LocalDate.now(ZoneOffset.UTC));
     }
 
     public Instant getCreatedAt() {

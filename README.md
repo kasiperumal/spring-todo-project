@@ -24,7 +24,7 @@ java -jar build/libs/spring-todo-project-0.0.1-SNAPSHOT.jar --server.port=8080
 | Method | Path | Does | Success | Errors |
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/todos` | Create | 201, with `Location` | 400 |
-| `GET` | `/api/todos` | List (`?completed=true` or `false` to filter) | 200 | 400 |
+| `GET` | `/api/todos` | List (`?completed=true/false`, `?overdue=true/false` to filter) | 200 | 400 |
 | `GET` | `/api/todos/{id}` | Read | 200 | 404 |
 | `PUT` | `/api/todos/{id}` | Replace | 200 | 400, 404 |
 | `DELETE` | `/api/todos/{id}` | Delete | 204 | 404 |
@@ -32,10 +32,28 @@ java -jar build/libs/spring-todo-project-0.0.1-SNAPSHOT.jar --server.port=8080
 A request body:
 
 ```json
-{ "title": "Buy milk", "description": "Two litres", "completed": false }
+{ "title": "Buy milk", "description": "Two litres", "completed": false, "dueDate": "2025-12-31" }
 ```
 
-`title` is required (200 characters at most). `description` is optional (2000 at most). `completed` defaults to `false`. `PUT` replaces the whole todo, so an omitted `description` is cleared.
+`title` is required (200 characters at most). `description` is optional (2000 at most). `completed` defaults to `false`. `PUT` replaces the whole todo, so an omitted `description` or `dueDate` is cleared.
+
+### Due dates
+
+`dueDate` is an optional calendar date in `YYYY-MM-DD` format. When set, the response also includes a computed `overdue` boolean:
+
+- `overdue` is `true` only when the todo is not completed and its `dueDate` is before today (UTC).
+- A todo due today is **not** overdue.
+- Clients cannot set `overdue`; it is always computed.
+
+**Filtering by overdue:**
+
+```
+GET /api/todos?overdue=true        # only overdue todos
+GET /api/todos?overdue=false       # only non-overdue todos
+GET /api/todos?overdue=false&completed=false  # open todos that are not yet late
+```
+
+Both `overdue` and `completed` filters can be combined. A non-boolean value for `overdue` returns `400`.
 
 Errors are returned as [problem details](https://www.rfc-editor.org/rfc/rfc9457). Validation errors list each field under `errors`.
 

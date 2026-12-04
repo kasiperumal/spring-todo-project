@@ -31,7 +31,7 @@ public class TodoController {
     @PostMapping
     public ResponseEntity<TodoResponse> create(@Valid @RequestBody TodoRequest request) {
         TodoResponse created = TodoResponse.from(
-                service.create(request.title(), request.description(), request.isCompleted()));
+                service.create(request.title(), request.description(), request.isCompleted(), request.parsedDueDate()));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .build(created.id());
@@ -39,8 +39,10 @@ public class TodoController {
     }
 
     @GetMapping
-    public List<TodoResponse> list(@RequestParam(required = false) Boolean completed) {
-        return service.list(completed).stream().map(TodoResponse::from).toList();
+    public List<TodoResponse> list(
+            @RequestParam(required = false) Boolean completed,
+            @RequestParam(required = false) Boolean overdue) {
+        return service.list(completed, overdue).stream().map(TodoResponse::from).toList();
     }
 
     @GetMapping("/{id}")
@@ -51,7 +53,7 @@ public class TodoController {
     @PutMapping("/{id}")
     public TodoResponse update(@PathVariable long id, @Valid @RequestBody TodoRequest request) {
         return TodoResponse.from(
-                service.update(id, request.title(), request.description(), request.isCompleted()));
+                service.update(id, request.title(), request.description(), request.isCompleted(), request.parsedDueDate()));
     }
 
     @DeleteMapping("/{id}")
