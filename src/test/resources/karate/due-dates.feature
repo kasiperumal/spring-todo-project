@@ -102,3 +102,14 @@ Feature: ToDo due dates
     Then status 200
     And match response[*].id contains early
     And match response[*].id !contains late
+
+  Scenario Outline: a non-boolean overdue param is rejected with 400
+    Given path 'api', 'todos'
+    And param overdue = '<value>'
+    When method get
+    Then status 400
+
+    Examples:
+      | value  |
+      | maybe  |
+      | 2      |
