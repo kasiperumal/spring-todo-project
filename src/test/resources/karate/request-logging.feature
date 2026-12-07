@@ -1,7 +1,7 @@
 Feature: Request logging filter
 
-  # Verifies the logging filter is registered for all paths and does not alter
-  # response content, status codes, or headers for any request type.
+  # Verifies the logging filter is registered for all paths, does not alter
+  # response content or status codes, and emits a structured log line per request.
 
   Background:
     * url karate.properties['baseUrl']
@@ -36,3 +36,21 @@ Feature: Request logging filter
     When method post
     Then status 400
     And match response.errors.title == '#string'
+
+  Scenario: request log line contains method path status and duration
+    * def LogCapture = Java.type('com.kasiperumal.todo.LogCapture')
+    * def capturing = LogCapture.start()
+    # skip when running against an external server (logs are not in-process)
+    * if (!capturing) karate.abort()
+
+    Given path 'api', 'todos'
+    When method get
+    Then status 200
+
+    * def messages = LogCapture.stop()
+    * assert messages.length == 1
+    * def line = messages[0]
+    * match line contains 'GET'
+    * match line contains '/api/todos'
+    * match line contains '200'
+    * match line == '#regex .*\\d+ms.*'
